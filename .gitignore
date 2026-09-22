@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Secrets and local environment
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# dbt
+dbt_packages/
+dbt/target/
+dbt/logs/
+
+# Airflow
+logs/
+airflow.cfg
+airflow.db
+
+# Docker local override
+docker-compose.override.yml
+
+# Local data / temporary files
+data/
+tmp/
+.local/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
