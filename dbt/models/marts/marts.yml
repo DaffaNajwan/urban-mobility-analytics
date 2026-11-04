@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: mart_station_hourly
+    description: Hourly station availability metrics. Grain - station + date + hour
+    columns:
+      - name: station_hour_key
+        data_tests: [unique, not_null]
+      - name: station_key
+        data_tests: [not_null]
+      - name: date_day
+        data_tests: [not_null]
+      - name: hour
+        data_tests: [not_null]
+      - name: day_of_week
+        data_tests: [not_null]
+      - name: is_weekend
+        data_tests: [not_null]
+
+  - name: mart_station_daily
+    description: Daily station availability metrics. Grain - station + date
+    columns:
+      - name: station_day_key
+        data_tests: [unique, not_null]
+      - name: station_key
+        data_tests: [not_null]
+      - name: date_day
+        data_tests: [not_null]
+      - name: day_of_week
+        data_tests: [not_null]
+      - name: is_weekend
+        data_tests: [not_null]

@@ -13,7 +13,7 @@ analytics-ready data marts using dbt.
 
 ## 2. Business Questions
 1. Which stations experience frequent bike shortages?
-2. Which stations frequently reach full capacity?
+2. Which stations frequently reach capacity?
 3. What hours have the highest shortage rates?
 4. How does availability differ between weekdays and weekends?
 5. Which stations require the most operational attention?
@@ -28,9 +28,8 @@ analytics-ready data marts using dbt.
 
 ## 4. Architecture
 GBFS API -> Python ingestion -> MinIO/S3 raw immutable -> PostgreSQL staging
--> dbt (core: dims + fact) -> dbt marts -> Metabase.
-Airflow is the orchestration/control plane (scheduling, retries, dependencies),
-not a data storage layer.
+-> dbt core (dims + fact) -> dbt marts -> Metabase.
+Airflow is the orchestration/control plane above all components.
 
 ## 5. Technology Stack
 Python, MinIO (S3-compatible), Apache Airflow, PostgreSQL, dbt, Docker, GitHub Actions, Metabase.
@@ -40,7 +39,7 @@ extract -> validate -> quarantine-or-raw -> audit metadata -> load staging
 -> dbt snapshot -> dbt run -> dbt test -> marts -> BI.
 
 ## 7. Storage Design
-Raw payloads are immutable and partitioned:
+Raw payloads immutable and partitioned:
 raw/gbfs/provider=.../feed=.../source_last_updated=.../payload.json
 Invalid payloads go to quarantine/ with reason metadata.
 
@@ -54,14 +53,14 @@ staging (source-shaped) -> core (dim_station SCD2, dim_date, fact_station_status
 - snapshot_key = hash(provider|feed|station_id|observed_at).
 
 ## 10. Incremental Strategy
-Fact and marts are incremental with unique_key and a configurable lookback window
-(1 hour for fact, 2 hours/2 days for marts) to handle late-arriving data.
-Full refresh is required after major logic changes, grain changes, or historical corrections.
+Fact and marts are incremental with unique_key and configurable lookback windows
+(1 hour fact, 2 hours/2 days marts) for late-arriving data.
+Full refresh required after major logic change, grain change, or historical correction.
 
 ## 11. Data Quality
 Three layers: ingestion validation (HTTP/JSON/schema), database constraints
-(NOT NULL, CHECK, UNIQUE), and dbt tests (unique, not_null, custom business tests).
-vehicles > capacity is treated as a warning (documented policy, not a source guarantee).
+(NOT NULL, CHECK, UNIQUE), dbt tests (unique, not_null, custom business tests).
+vehicles > capacity is a warning (documented policy, not a source guarantee).
 
 ## 12. Error Handling
 | Failure | Response |
@@ -78,11 +77,13 @@ Structured application logs plus audit.ingestion_metadata
 
 ## 14. CI/CD
 GitHub Actions runs lint, unit tests, docker compose validation, dbt seed,
-snapshot, run, and test. A failing dbt test fails the pull request.
+snapshot, run, test. Failing dbt test fails the pull request.
 
 ## 15. Docker Setup
 git clone -> docker compose up --build -d
-Airflow: localhost:8080 (admin/admin), MinIO: localhost:9001, Metabase: localhost:3000.
+Airflow: localhost:8080 (admin/admin)
+MinIO console: localhost:9001 (minioadmin/minioadmin)
+Metabase: localhost:3000
 
 ## 16. Performance
 No performance numbers are claimed without measurement. Benchmarks (full refresh
@@ -103,7 +104,7 @@ Everything runs from docker compose; CI uses synthetic seeds, not live API calls
 
 ## 20. Future Improvements
 Partitioning if volume justifies it, S3 lifecycle policies, freshness alerting,
-SCD2 attribute-level testing, multi-provider support.
+multi-provider support, operational dashboard from audit table.
 
 ## License
 MIT License. See LICENSE.

@@ -1,0 +1,3 @@
+provider_id,station_id,station_name,latitude,longitude,capacity,source_last_updated,ingested_at,object_key,ingestion_id
+test_provider,ST01,Test Station One,51.5074,-0.1278,20,2026-01-01 00:00:00+00,2026-01-01 00:00:05+00,test/object.json,test-run-1
+test_provider,ST02,Test Station Two,51.5080,-0.1280,15,2026-01-01 00:00:00+00,2026-01-01 00:00:05+00,test/object.json,test-run-1

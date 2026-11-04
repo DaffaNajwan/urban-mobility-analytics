@@ -1,0 +1,9 @@
+version: 2
+
+sources:
+  - name: warehouse
+    description: Landing tables loaded by the Python ingestion pipeline
+    schema: staging
+    tables:
+      - name: src_station_information
+      - name: src_station_status

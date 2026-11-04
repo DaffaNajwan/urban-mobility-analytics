@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: stg_station_information
+    columns:
+      - name: provider_id
+        data_tests: [not_null]
+      - name: station_id
+        data_tests: [not_null]
+      - name: source_last_updated
+        data_tests: [not_null]
+
+  - name: stg_station_status
+    columns:
+      - name: snapshot_key
+        data_tests: [unique, not_null]
+      - name: station_id
+        data_tests: [not_null]
+      - name: observed_at
+        data_tests: [not_null]
+      - name: num_vehicles_available
+        data_tests: [not_null]
+      - name: num_docks_available
+        data_tests: [not_null]
