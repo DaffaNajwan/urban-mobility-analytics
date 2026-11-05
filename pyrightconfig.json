@@ -1,0 +1,11 @@
+{
+  "include": [
+    "src",
+    "dags",
+    "tests"
+  ],
+  "extraPaths": [
+    "."
+  ]
+}
+
