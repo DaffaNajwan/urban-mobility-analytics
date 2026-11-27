@@ -39,7 +39,19 @@ seeds:
     # PENTING: seed TIDAK boleh menulis ke schema landing produksi (staging),
     # karena akan menimpa data hasil ingest. Simpan di schema terpisah (seed).
     +schema: seed
+
+    # Tipe kolom disamakan dengan tabel landing produksi (dibuat oleh
+    # load_staging). Tanpa ini, CSV di-infer sebagai `text` sehingga model
+    # (mis. dim_station) gagal "CASE types text and timestamptz cannot be
+    # matched" — CI menguji skema yang berbeda dari produksi.
     seed_station_information:
       +alias: src_station_information
+      +column_types:
+        source_last_updated: timestamptz
+        ingested_at: timestamptz
     seed_station_status:
       +alias: src_station_status
+      +column_types:
+        observed_at: timestamptz
+        source_last_updated: timestamptz
+        ingested_at: timestamptz
