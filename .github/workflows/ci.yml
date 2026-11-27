@@ -44,7 +44,9 @@ jobs:
           python -m pip install --upgrade pip
           # Pin runtime deps (termasuk dbt 1.6.5) agar CI = Docker = lokal.
           pip install -r requirements.txt
-          pip install pytest ruff
+          # Versi ruff dipin agar aturan default-nya tidak berubah diam-diam antar
+          # rilis (pernah menggagalkan CI tanpa perubahan kode). Konfigurasi ada di ruff.toml.
+          pip install pytest "ruff==0.17.6"
 
       - name: Lint
         run: ruff check src tests dags

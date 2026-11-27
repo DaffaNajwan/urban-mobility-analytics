@@ -1,0 +1,20 @@
+# Konfigurasi lint ruff (dipakai lokal dan CI).
+#
+# PENTING — kenapa file ini ada:
+# 1. Proyek berjalan di Python 3.10 (Dockerfile: apache/airflow:2.7.1-python3.10).
+#    Tanpa `target-version`, ruff mengasumsikan versi Python yang lebih baru (3.11+)
+#    dan menyarankan fitur yang TIDAK ada di 3.10 — mis. `datetime.UTC`
+#    (UP017) dan menghapus `.replace("Z", "+00:00")` (FURB162). Menerapkan saran itu
+#    akan MERUSAK runtime 3.10. Karena itu target-version dikunci ke py310.
+# 2. `select` ditulis eksplisit supaya perubahan aturan default antar versi ruff
+#    tidak tiba-tiba menggagalkan CI. Versi ruff juga dipin di .github/workflows/ci.yml.
+
+target-version = "py310"
+
+[lint]
+select = ["E4", "E7", "E9", "F"]
+
+[lint.per-file-ignores]
+# DAG mengatur sys.path sebelum mengimpor modul proyek (pola umum Airflow),
+# sehingga E402 (import tidak di atas file) memang disengaja di folder ini.
+"dags/*" = ["E402"]
