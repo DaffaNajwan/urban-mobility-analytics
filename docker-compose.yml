@@ -72,6 +72,8 @@ services:
   metabase:
     image: metabase/metabase
     ports: ["3000:3000"]
+    volumes:
+      - metabase-data:/metabase.db
 
   airflow-init:
     build: .
@@ -122,3 +124,4 @@ volumes:
   postgres-airflow-data:
   postgres-warehouse-data:
   minio-data:
+  metabase-data:
