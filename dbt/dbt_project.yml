@@ -3,6 +3,13 @@ version: '1.0.0'
 config-version: 2
 profile: urban_mobility
 
+# Sumber landing yang dibaca model staging & snapshot dim_station_snapshot.
+# - warehouse      -> tabel landing produksi (schema staging, hasil ingest Python)
+# - warehouse_seed -> data contoh dari dbt seed (schema seed; untuk CI/lokal)
+# Override lewat env DBT_LANDING_SOURCE, mis. DBT_LANDING_SOURCE=warehouse_seed.
+vars:
+  landing_source: "{{ env_var('DBT_LANDING_SOURCE', 'warehouse') }}"
+
 model-paths: ["models"]
 test-paths: ["tests"]
 seed-paths: ["seeds"]
@@ -29,7 +36,9 @@ models:
 
 seeds:
   urban_mobility:
-    +schema: staging
+    # PENTING: seed TIDAK boleh menulis ke schema landing produksi (staging),
+    # karena akan menimpa data hasil ingest. Simpan di schema terpisah (seed).
+    +schema: seed
     seed_station_information:
       +alias: src_station_information
     seed_station_status:

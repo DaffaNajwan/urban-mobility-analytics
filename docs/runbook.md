@@ -30,3 +30,15 @@ dbt test
 ```
 
 Setelah itu jalankan normal (`dbt snapshot && dbt run && dbt test`).
+
+## Seed vs data landing (penting)
+`dbt seed` menulis ke schema **`seed`** (bukan `staging`), sehingga aman dijalankan
+dan **tidak menimpa data hasil ingest**. Model staging & snapshot memilih sumber
+lewat var `landing_source`:
+
+- `warehouse` (default) -> landing produksi `staging.src_station_*`
+- `warehouse_seed` -> data contoh `seed.src_station_*` (CI/lokal)
+
+Override, mis. untuk menjalankan model terhadap data contoh:
+`DBT_LANDING_SOURCE=warehouse_seed dbt run --profiles-dir .`
+GitHub Actions memakai `warehouse_seed`; Airflow/produksi memakai default `warehouse`.

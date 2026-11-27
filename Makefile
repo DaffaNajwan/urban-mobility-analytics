@@ -1,4 +1,4 @@
-.PHONY: up down logs lint test dbt-run dbt-test
+.PHONY: up down logs lint test dbt-run dbt-test dbt-seed
 
 up:
 	docker compose up --build -d
@@ -20,3 +20,8 @@ dbt-run:
 
 dbt-test:
 	cd dbt && dbt test --profiles-dir .
+
+# Muat data contoh ke schema `seed` (aman: tidak menyentuh landing produksi).
+# Untuk menjalankan model terhadap data contoh: DBT_LANDING_SOURCE=warehouse_seed
+dbt-seed:
+	cd dbt && dbt seed --profiles-dir .

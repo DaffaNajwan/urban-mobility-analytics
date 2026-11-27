@@ -12,4 +12,4 @@ select
     ingested_at,
     object_key,
     ingestion_id
-from {{ source('warehouse', 'src_station_status') }}
+from {{ source(var('landing_source'), 'src_station_status') }}

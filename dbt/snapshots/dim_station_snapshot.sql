@@ -23,7 +23,7 @@ with latest_stations as (
             partition by provider_id, station_id
             order by source_last_updated desc
         ) as rn
-    from {{ source('warehouse', 'src_station_information') }}
+    from {{ source(var('landing_source'), 'src_station_information') }}
 )
 
 select

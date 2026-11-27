@@ -29,6 +29,8 @@ jobs:
       WAREHOUSE_DB: warehouse
       WAREHOUSE_USER: warehouse
       WAREHOUSE_PASSWORD: warehouse
+      # CI membaca data contoh dari dbt seed (schema seed), bukan landing produksi.
+      DBT_LANDING_SOURCE: warehouse_seed
 
     steps:
       - uses: actions/checkout@v4

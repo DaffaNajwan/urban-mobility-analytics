@@ -7,3 +7,10 @@ sources:
     tables:
       - name: src_station_information
       - name: src_station_status
+
+  - name: warehouse_seed
+    description: Sample landing data from dbt seeds (CI/local only, schema seed)
+    schema: seed
+    tables:
+      - name: src_station_information
+      - name: src_station_status

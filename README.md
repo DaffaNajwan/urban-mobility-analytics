@@ -85,6 +85,9 @@ Structured application logs plus audit.ingestion_metadata
 ## 14. CI/CD
 GitHub Actions runs lint, unit tests, docker compose validation, dbt seed,
 snapshot, run, test. Failing dbt test fails the pull request.
+CI reads sample data from dbt seeds (schema `seed`) via `DBT_LANDING_SOURCE=warehouse_seed`;
+production/Airflow uses the default live landing source (`warehouse`). `dbt seed`
+never writes to the production landing schema.
 
 ## 15. Docker Setup
 git clone -> docker compose up --build -d
