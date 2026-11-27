@@ -53,8 +53,15 @@ staging (source-shaped) -> core (dim_station SCD2, dim_date, fact_station_status
 - snapshot_key = hash(provider|feed|station_id|observed_at).
 
 ## 10. Incremental Strategy
-Fact and marts are incremental with unique_key and configurable lookback windows
-(1 hour fact, 2 hours/2 days marts) for late-arriving data.
+Fact and marts are incremental with `unique_key` and configurable lookback
+windows for late-arriving data, overridable via `dbt run --vars`:
+
+| Model | Var | Default |
+|---|---|---|
+| fact_station_status | `fact_lookback_hours` | 1 |
+| mart_station_hourly | `mart_hourly_lookback_hours` | 3 |
+| mart_station_daily | `mart_daily_lookback_days` | 2 |
+
 Full refresh required after major logic change, grain change, or historical correction.
 
 ## 11. Data Quality

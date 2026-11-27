@@ -1,0 +1,18 @@
+{
+  "last_updated": 1767225600,
+  "ttl": 60,
+  "version": "3.0",
+  "data": {
+    "stations": [
+      {
+        "station_id": "IT-FIX-01",
+        "num_vehicles_available": 7,
+        "num_docks_available": 13,
+        "is_installed": true,
+        "is_renting": true,
+        "is_returning": true,
+        "last_reported": 1767225600
+      }
+    ]
+  }
+}

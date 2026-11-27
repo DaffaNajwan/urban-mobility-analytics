@@ -13,9 +13,9 @@ with station_status as (
     select * from {{ ref('int_station_status_metrics') }}
     {% if is_incremental() %}
     where observed_at >= (
-        select coalesce(max(date_day), date '1900-01-01')::timestamp
+        select coalesce(max(date_day), date '1900-01-01')::timestamptz
         from {{ this }}
-    ) - interval '2 day'
+    ) - interval '{{ var("mart_daily_lookback_days", 2) }} day'
     {% endif %}
 ),
 
@@ -41,22 +41,24 @@ aggregated as (
 )
 
 select
-    md5(station_key || '|' || date_day::text) as station_day_key,
-    date_day,
-    station_key,
-    provider_id,
-    station_id,
-    station_name,
-    snapshot_count,
-    avg_vehicles_available,
-    min_vehicles_available,
-    max_vehicles_available,
-    empty_events,
-    full_events,
-    availability_rate,
-    empty_rate,
-    full_rate,
-    service_availability_rate,
-    extract(dow from date_day)::int as day_of_week,
-    (extract(dow from date_day) in (0, 6)) as is_weekend
+    md5(aggregated.station_key || '|' || aggregated.date_day::text) as station_day_key,
+    aggregated.date_day,
+    aggregated.station_key,
+    aggregated.provider_id,
+    aggregated.station_id,
+    aggregated.station_name,
+    aggregated.snapshot_count,
+    aggregated.avg_vehicles_available,
+    aggregated.min_vehicles_available,
+    aggregated.max_vehicles_available,
+    aggregated.empty_events,
+    aggregated.full_events,
+    aggregated.availability_rate,
+    aggregated.empty_rate,
+    aggregated.full_rate,
+    aggregated.service_availability_rate,
+    dim_date.day_of_week,
+    dim_date.is_weekend
 from aggregated
+left join {{ ref('dim_date') }} as dim_date
+    on aggregated.date_day = dim_date.date_day

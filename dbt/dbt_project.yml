@@ -34,7 +34,3 @@ seeds:
       +alias: src_station_information
     seed_station_status:
       +alias: src_station_status
-    seed_station_information:
-      +alias: src_station_information
-    seed_station_status:
-      +alias: src_station_status

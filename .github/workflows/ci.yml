@@ -40,10 +40,12 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pytest ruff requests boto3 psycopg2-binary python-dotenv dbt-core dbt-postgres
+          # Pin runtime deps (termasuk dbt 1.6.5) agar CI = Docker = lokal.
+          pip install -r requirements.txt
+          pip install pytest ruff
 
       - name: Lint
-        run: ruff check src tests
+        run: ruff check src tests dags
 
       - name: Unit tests
         run: pytest tests/unit -v

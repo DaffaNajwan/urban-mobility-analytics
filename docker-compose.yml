@@ -30,6 +30,11 @@ services:
     ports: ["5433:5432"]
     volumes:
       - postgres-airflow-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U airflow -d airflow"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
 
   postgres-warehouse:
     image: postgres:16
@@ -41,6 +46,11 @@ services:
     volumes:
       - postgres-warehouse-data:/var/lib/postgresql/data
       - ./sql/init_warehouse.sql:/docker-entrypoint-initdb.d/init_warehouse.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U warehouse -d warehouse"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
 
   minio:
     image: quay.io/minio/minio
@@ -53,6 +63,11 @@ services:
     command: server /data --console-address ":9001"
     volumes:
       - minio-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:9000/minio/health/live || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
 
   metabase:
     image: metabase/metabase
@@ -60,7 +75,11 @@ services:
 
   airflow-init:
     build: .
-    depends_on: [postgres-airflow, minio]
+    depends_on:
+      postgres-airflow:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
     environment: *airflow-env
     entrypoint: /bin/bash
     command:
@@ -72,7 +91,9 @@ services:
 
   airflow-webserver:
     build: .
-    depends_on: [airflow-init]
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
     ports: ["8080:8080"]
     environment: *airflow-env
     volumes:
@@ -85,7 +106,9 @@ services:
 
   airflow-scheduler:
     build: .
-    depends_on: [airflow-init]
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
     environment: *airflow-env
     volumes:
       - ./dags:/opt/airflow/dags

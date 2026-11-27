@@ -5,16 +5,16 @@ models:
     description: Station dimension with effective-dated versions (SCD2 via dbt snapshot)
     columns:
       - name: station_key
-        data_tests: [unique, not_null]
+        tests: [unique, not_null]
       - name: station_id
-        data_tests: [not_null]
+        tests: [not_null]
 
   - name: fact_station_status
     description: Grain - one station status observation per source update
     columns:
       - name: snapshot_key
-        data_tests: [unique, not_null]
+        tests: [unique, not_null]
       - name: station_key
-        data_tests: [not_null]
+        tests: [not_null]
       - name: observed_at
-        data_tests: [not_null]
+        tests: [not_null]

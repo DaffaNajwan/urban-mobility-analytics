@@ -16,7 +16,7 @@ with status as (
     where observed_at >= (
         select coalesce(max(observed_at), timestamp '1900-01-01')
         from {{ this }}
-    ) - interval '1 hour'
+    ) - interval '{{ var("fact_lookback_hours", 1) }} hour'
     {% endif %}
 ),
 

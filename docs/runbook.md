@@ -16,3 +16,17 @@
 1. Catat interval yang hilang.
 2. Snapshot yang terlewat TIDAK dapat dipulihkan dari GBFS (source current-state).
 3. Lanjutkan pipeline; completeness tercatat dari audit table.
+
+## Migrasi: perbaikan effective-dating SCD2
+`dim_station` kini memakai `source_last_updated` (waktu sumber) sebagai `valid_from`
+/ `valid_to`, bukan waktu eksekusi dbt. Pada deploy yang sudah berisi snapshot
+lama, kolom `source_last_updated` di `core_snapshot.dim_station_snapshot` akan
+NULL untuk versi lama. Lakukan sekali:
+
+```
+dbt snapshot --full-refresh   # snapshot dibangun ulang dari src_station_information
+dbt run --full-refresh        # fact & marts dibangun ulang dari awal
+dbt test
+```
+
+Setelah itu jalankan normal (`dbt snapshot && dbt run && dbt test`).

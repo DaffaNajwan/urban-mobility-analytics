@@ -18,6 +18,7 @@ with latest_stations as (
         latitude,
         longitude,
         capacity,
+        source_last_updated,
         row_number() over (
             partition by provider_id, station_id
             order by source_last_updated desc
@@ -32,7 +33,8 @@ select
     station_name,
     latitude,
     longitude,
-    capacity
+    capacity,
+    source_last_updated
 from latest_stations
 where rn = 1
 

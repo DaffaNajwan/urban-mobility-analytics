@@ -4,6 +4,7 @@ import os
 from psycopg2.extras import execute_values
 
 import src.common.config  # noqa: F401
+from src.common.logging import get_logger
 from src.ingestion.metadata import (
     build_snapshot_key,
     get_warehouse_connection,
@@ -12,6 +13,8 @@ from src.ingestion.metadata import (
 )
 from src.ingestion.s3_writer import read_bytes_from_s3
 from src.ingestion.validator import normalize_station_status_station
+
+logger = get_logger(__name__)
 
 
 def _to_bool(value):
@@ -54,6 +57,10 @@ def _load(provider_id, object_key, ingestion_id, payload, feed_name):
                     )
                     for st in stations
                 ]
+                if not rows:
+                    logger.warning("No station status rows found to load for provider=%s", provider_id)
+                    return 0
+
                 execute_values(
                     cur,
                     """
@@ -67,6 +74,7 @@ def _load(provider_id, object_key, ingestion_id, payload, feed_name):
                     DO UPDATE SET
                         num_vehicles_available = EXCLUDED.num_vehicles_available,
                         num_docks_available = EXCLUDED.num_docks_available,
+                        is_installed = EXCLUDED.is_installed,
                         is_renting = EXCLUDED.is_renting,
                         is_returning = EXCLUDED.is_returning,
                         ingested_at = EXCLUDED.ingested_at,
@@ -91,6 +99,10 @@ def _load(provider_id, object_key, ingestion_id, payload, feed_name):
                     )
                     for st in stations
                 ]
+                if not rows:
+                    logger.warning("No station information rows found to load for provider=%s", provider_id)
+                    return 0
+
                 execute_values(
                     cur,
                     """
@@ -111,7 +123,15 @@ def _load(provider_id, object_key, ingestion_id, payload, feed_name):
                     """,
                     rows,
                 )
-            return cur.rowcount
+            row_count = cur.rowcount
+            logger.info(
+                "pipeline=urban_mobility_staging feed=%s provider=%s loaded_rows=%s object_key=%s",
+                feed_name,
+                provider_id,
+                row_count,
+                object_key,
+            )
+            return row_count
     finally:
         conn.close()
 

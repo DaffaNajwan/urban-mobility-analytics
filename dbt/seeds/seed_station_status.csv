@@ -1,4 +1,4 @@
 snapshot_key,provider_id,station_id,observed_at,num_vehicles_available,num_docks_available,is_installed,is_renting,is_returning,source_last_updated,ingested_at,object_key,ingestion_id
 hash_1,test_provider,ST01,2026-01-01 00:00:00+00,10,10,true,true,true,2026-01-01 00:00:00+00,2026-01-01 00:00:05+00,test/object.json,test-run-1
 hash_2,test_provider,ST01,2026-01-01 00:05:00+00,8,12,true,true,true,2026-01-01 00:05:00+00,2026-01-01 00:05:05+00,test/object.json,test-run-1
-hash_3,test_provider,ST02,2026-01-01 00:00:00+00,0,15,true,true,true,2026-01-01 00:00:00+00,2026-01-01 00:00:05+00,test/object.json,test-run-1s
+hash_3,test_provider,ST02,2026-01-01 00:00:00+00,0,15,true,true,true,2026-01-01 00:00:00+00,2026-01-01 00:00:05+00,test/object.json,test-run-1

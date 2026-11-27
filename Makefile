@@ -10,10 +10,10 @@ logs:
 	docker compose logs -f airflow-scheduler
 
 lint:
-	ruff check src tests
+	ruff check src tests dags
 
 test:
-	pytest tests/unit -v
+	python -m pytest tests/unit -v
 
 dbt-run:
 	cd dbt && dbt run --profiles-dir .

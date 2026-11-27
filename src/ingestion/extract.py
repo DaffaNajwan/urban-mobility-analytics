@@ -48,6 +48,14 @@ def _quarantine_and_record(base_meta, bucket, provider_id, feed_name,
     quarantine_key = build_quarantine_object_key(
         provider_id, feed_name, requested_at.strftime("%Y-%m-%dT%H:%M:%SZ")
     )
+    logger.error(
+        "pipeline=urban_mobility_ingestion provider=%s feed=%s status=%s error=%s quarantine_key=%s",
+        provider_id,
+        feed_name,
+        status,
+        error,
+        quarantine_key,
+    )
     write_bytes_to_s3(bucket, quarantine_key, payload_bytes)
     write_ingestion_metadata({
         **base_meta,

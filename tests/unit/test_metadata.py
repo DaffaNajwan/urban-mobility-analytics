@@ -1,7 +1,9 @@
 from datetime import datetime, timezone
+from unittest import mock
 
 import pytest
 
+from src.ingestion import metadata
 from src.ingestion.metadata import (
     build_snapshot_key,
     compute_sha256,
@@ -42,3 +44,73 @@ def test_build_snapshot_key():
     assert key1 == key2
     assert key1 != key3
     assert len(key1) == 32
+
+
+class _FakeCursor:
+    def __init__(self):
+        self.executed = []
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def execute(self, sql, params=None):
+        self.executed.append((sql, params))
+
+
+class _FakeConnection:
+    def __init__(self):
+        self._cursor = _FakeCursor()
+        self.closed = False
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def cursor(self):
+        return self._cursor
+
+    def close(self):
+        self.closed = True
+
+
+def _empty_metadata():
+    return {
+        key: None
+        for key in [
+            "ingestion_id",
+            "pipeline_run_id",
+            "provider_id",
+            "feed_name",
+            "source_url",
+            "requested_at",
+            "received_at",
+            "http_status",
+            "source_last_updated",
+            "object_key",
+            "quarantine_key",
+            "sha256",
+            "payload_size_bytes",
+            "row_count",
+            "status",
+            "error_message",
+        ]
+    }
+
+
+def test_write_ingestion_metadata_executes_upsert_and_closes():
+    connection = _FakeConnection()
+    with mock.patch.object(
+        metadata, "get_warehouse_connection", return_value=connection
+    ):
+        metadata.write_ingestion_metadata(_empty_metadata())
+
+    sql, params = connection._cursor.executed[0]
+    assert "INSERT INTO audit.ingestion_metadata" in sql
+    assert "ON CONFLICT (ingestion_id)" in sql
+    assert params is not None
+    assert connection.closed is True
