@@ -6,7 +6,7 @@ from airflow import DAG
 from airflow.operators.bash import BashOperator
 from airflow.operators.python import PythonOperator
 
-# Pastikan path modul terdaftar baik di dalam container Docker maupun lokal/CI
+# Ensure the module path is registered both inside the Docker container and locally/CI
 AIRFLOW_HOME = os.environ.get("AIRFLOW_HOME", "/opt/airflow")
 PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 for path in [AIRFLOW_HOME, PROJECT_ROOT]:

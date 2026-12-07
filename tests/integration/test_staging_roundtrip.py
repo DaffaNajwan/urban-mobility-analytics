@@ -1,13 +1,13 @@
-"""Integration test untuk lapisan staging (butuh PostgreSQL yang hidup).
+"""Integration test for the staging layer (requires a live PostgreSQL).
 
-Dilewati secara default. Aktifkan dengan:
+Skipped by default. Enable with:
 
     docker compose up -d postgres-warehouse
     set RUN_INTEGRATION_TESTS=1
     pytest tests/integration -v
 
-Skema staging dibuat oleh sql/init_warehouse.sql saat container warehouse
-pertama kali start.
+The staging schema is created by sql/init_warehouse.sql when the warehouse
+container starts for the first time.
 """
 import copy
 import json
@@ -28,7 +28,7 @@ PROVIDER_ID = "integration_provider"
 
 def _require_enabled():
     if os.environ.get("RUN_INTEGRATION_TESTS") != "1":
-        pytest.skip("set RUN_INTEGRATION_TESTS=1 untuk menjalankan tes integrasi DB")
+        pytest.skip("set RUN_INTEGRATION_TESTS=1 to run the DB integration tests")
 
 
 @pytest.fixture()
@@ -37,7 +37,7 @@ def connection():
     try:
         conn = get_warehouse_connection()
     except psycopg2.OperationalError as exc:
-        pytest.skip(f"warehouse tidak dapat dijangkau: {exc}")
+        pytest.skip(f"warehouse cannot be reached: {exc}")
     _cleanup(conn)
     yield conn
     _cleanup(conn)
@@ -61,7 +61,7 @@ def test_load_is_idempotent_and_refreshes_flags(connection):
 
     assert _load(PROVIDER_ID, "fixture/key.json", "it-run-1", payload, "station_status") == 1
 
-    # Snapshot yang sama (observed_at identik) harus upsert, bukan duplikat.
+    # The same snapshot (identical observed_at) must upsert, not duplicate.
     updated = copy.deepcopy(payload)
     station = updated["data"]["stations"][0]
     station["num_vehicles_available"] = 2

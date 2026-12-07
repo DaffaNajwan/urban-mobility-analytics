@@ -21,7 +21,7 @@ dbt-run:
 dbt-test:
 	cd dbt && dbt test --profiles-dir .
 
-# Muat data contoh ke schema `seed` (aman: tidak menyentuh landing produksi).
-# Untuk menjalankan model terhadap data contoh: DBT_LANDING_SOURCE=warehouse_seed
+# Load sample data into the `seed` schema (safe: does not touch production landing).
+# To run the models against sample data: DBT_LANDING_SOURCE=warehouse_seed
 dbt-seed:
 	cd dbt && dbt seed --profiles-dir .

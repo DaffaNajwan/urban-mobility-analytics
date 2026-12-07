@@ -1,13 +1,13 @@
-# Konfigurasi lint ruff (dipakai lokal dan CI).
+# Ruff lint configuration (used locally and in CI).
 #
-# PENTING — kenapa file ini ada:
-# 1. Proyek berjalan di Python 3.10 (Dockerfile: apache/airflow:2.7.1-python3.10).
-#    Tanpa `target-version`, ruff mengasumsikan versi Python yang lebih baru (3.11+)
-#    dan menyarankan fitur yang TIDAK ada di 3.10 — mis. `datetime.UTC`
-#    (UP017) dan menghapus `.replace("Z", "+00:00")` (FURB162). Menerapkan saran itu
-#    akan MERUSAK runtime 3.10. Karena itu target-version dikunci ke py310.
-# 2. `select` ditulis eksplisit supaya perubahan aturan default antar versi ruff
-#    tidak tiba-tiba menggagalkan CI. Versi ruff juga dipin di .github/workflows/ci.yml.
+# IMPORTANT — why this file exists:
+# 1. The project runs on Python 3.10 (Dockerfile: apache/airflow:2.7.1-python3.10).
+#    Without `target-version`, ruff assumes a newer Python version (3.11+)
+#    and suggests features that do NOT exist in 3.10 — e.g. `datetime.UTC`
+#    (UP017) and removing `.replace("Z", "+00:00")` (FURB162). Applying those suggestions
+#    would BREAK the 3.10 runtime. Therefore target-version is pinned to py310.
+# 2. `select` is written explicitly so that default-rule changes between ruff versions
+#    do not suddenly fail CI. The ruff version is also pinned in .github/workflows/ci.yml.
 
 target-version = "py310"
 
@@ -15,6 +15,6 @@ target-version = "py310"
 select = ["E4", "E7", "E9", "F"]
 
 [lint.per-file-ignores]
-# DAG mengatur sys.path sebelum mengimpor modul proyek (pola umum Airflow),
-# sehingga E402 (import tidak di atas file) memang disengaja di folder ini.
+# DAGs set sys.path before importing project modules (a common Airflow pattern),
+# so E402 (import not at the top of the file) is intentional in this folder.
 "dags/*" = ["E402"]

@@ -3,10 +3,10 @@ version: '1.0.0'
 config-version: 2
 profile: urban_mobility
 
-# Sumber landing yang dibaca model staging & snapshot dim_station_snapshot.
-# - warehouse      -> tabel landing produksi (schema staging, hasil ingest Python)
-# - warehouse_seed -> data contoh dari dbt seed (schema seed; untuk CI/lokal)
-# Override lewat env DBT_LANDING_SOURCE, mis. DBT_LANDING_SOURCE=warehouse_seed.
+# Landing source read by the staging & dim_station_snapshot snapshot models.
+# - warehouse      -> production landing table (staging schema, produced by Python ingestion)
+# - warehouse_seed -> sample data from dbt seed (seed schema; for CI/local)
+# Override via the DBT_LANDING_SOURCE env var, e.g. DBT_LANDING_SOURCE=warehouse_seed.
 vars:
   landing_source: "{{ env_var('DBT_LANDING_SOURCE', 'warehouse') }}"
 
@@ -36,14 +36,14 @@ models:
 
 seeds:
   urban_mobility:
-    # PENTING: seed TIDAK boleh menulis ke schema landing produksi (staging),
-    # karena akan menimpa data hasil ingest. Simpan di schema terpisah (seed).
+    # IMPORTANT: seeds MUST NOT write to the production landing schema (staging),
+    # because that would overwrite ingested data. Keep them in a separate schema (seed).
     +schema: seed
 
-    # Tipe kolom disamakan dengan tabel landing produksi (dibuat oleh
-    # load_staging). Tanpa ini, CSV di-infer sebagai `text` sehingga model
-    # (mis. dim_station) gagal "CASE types text and timestamptz cannot be
-    # matched" — CI menguji skema yang berbeda dari produksi.
+    # Column types match the production landing tables (created by
+    # load_staging). Without this, the CSV is inferred as `text` so the model
+    # (e.g. dim_station) fails with "CASE types text and timestamptz cannot be
+    # matched" — CI tests a schema different from production.
     seed_station_information:
       +alias: src_station_information
       +column_types:

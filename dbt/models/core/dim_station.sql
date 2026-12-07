@@ -3,9 +3,9 @@ with station_snapshot as (
 ),
 
 versioned as (
-    -- Effective dating memakai waktu sumber (source_last_updated), bukan waktu
-    -- eksekusi dbt: fact.observed_at berasal dari feed, sehingga join harus
-    -- memakai sumbu waktu yang sama agar station_key tidak NULL.
+    -- Effective dating uses the source time (source_last_updated), not the dbt
+    -- execution time: fact.observed_at comes from the feed, so the join must
+    -- use the same time axis to keep station_key from being NULL.
     select
         snapshot.*,
         row_number() over (

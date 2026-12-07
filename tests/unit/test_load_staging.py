@@ -140,7 +140,7 @@ def test_load_status_normalizes_v2_field_names():
         )
 
     row = execute_values.call_args.args[2][0]
-    # kolom num_vehicles_available (indeks 4) terisi dari num_bikes_available
+    # column num_vehicles_available (index 4) is populated from num_bikes_available
     assert row[4] == 8
 
 

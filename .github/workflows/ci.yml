@@ -29,7 +29,7 @@ jobs:
       WAREHOUSE_DB: warehouse
       WAREHOUSE_USER: warehouse
       WAREHOUSE_PASSWORD: warehouse
-      # CI membaca data contoh dari dbt seed (schema seed), bukan landing produksi.
+      # CI reads sample data from dbt seed (schema seed), not the production landing.
       DBT_LANDING_SOURCE: warehouse_seed
 
     steps:
@@ -42,10 +42,10 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          # Pin runtime deps (termasuk dbt 1.6.5) agar CI = Docker = lokal.
+          # Pin runtime deps (including dbt 1.6.5) so CI = Docker = local.
           pip install -r requirements.txt
-          # Versi ruff dipin agar aturan default-nya tidak berubah diam-diam antar
-          # rilis (pernah menggagalkan CI tanpa perubahan kode). Konfigurasi ada di ruff.toml.
+          # The ruff version is pinned so its default rules do not change silently
+          # between releases (it once failed CI with no code change). Configuration lives in ruff.toml.
           pip install pytest "ruff==0.17.6"
 
       - name: Lint

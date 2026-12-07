@@ -44,7 +44,7 @@ class FakeSession:
 
 @contextmanager
 def _patched(response=None, exc=None):
-    """Isolasi run_extraction dari HTTP, S3, dan warehouse."""
+    """Isolate run_extraction from HTTP, S3, and the warehouse."""
     with mock.patch.object(
         extract, "get_http_session", return_value=FakeSession(response, exc)
     ), mock.patch.object(extract, "write_bytes_to_s3") as write_s3, mock.patch.object(

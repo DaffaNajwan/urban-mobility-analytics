@@ -6,7 +6,7 @@ import boto3
 
 @lru_cache(maxsize=1)
 def get_s3_client():
-    """Klien S3 tunggal yang dipakai ulang (boto3 client mahal dibuat)."""
+    """Single reused S3 client (creating a boto3 client is expensive)."""
     return boto3.client(
         "s3",
         endpoint_url=os.environ.get("AWS_ENDPOINT_URL", "http://localhost:9000"),

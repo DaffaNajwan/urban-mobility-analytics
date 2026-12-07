@@ -1,44 +1,44 @@
 # Runbook
 
-## Jika DAG gagal
-1. Buka Airflow UI -> DAG -> tab Graph/Log task yang merah.
-2. Cek audit.ingestion_metadata untuk status dan error_message run terakhir.
-3. Cek prefix quarantine/ di MinIO untuk payload bermasalah.
-4. Bedakan transient failure (retry membantu) dan data quality failure (perbaiki source/schema).
-5. Trigger ulang setelah root cause dipahami.
+## If a DAG fails
+1. Open the Airflow UI -> DAG -> Graph/Log tab of the red task.
+2. Check `audit.ingestion_metadata` for the status and error_message of the last run.
+3. Check the `quarantine/` prefix in MinIO for the problematic payload.
+4. Distinguish transient failures (retry helps) from data quality failures (fix source/schema).
+5. Trigger again once the root cause is understood.
 
-## Jika schema source berubah
-1. Ambil evidence dari quarantine.
-2. Update validator dan model dbt jika perubahan diterima.
-3. Jalankan dbt run --full-refresh jika logic historis berubah.
+## If the source schema changes
+1. Collect evidence from quarantine.
+2. Update the validator and dbt models if the change is accepted.
+3. Run `dbt run --full-refresh` if historical logic changes.
 
-## Jika pipeline downtime
-1. Catat interval yang hilang.
-2. Snapshot yang terlewat TIDAK dapat dipulihkan dari GBFS (source current-state).
-3. Lanjutkan pipeline; completeness tercatat dari audit table.
+## If the pipeline is down
+1. Record the missing interval.
+2. Missed snapshots CANNOT be recovered from GBFS (the source is current-state).
+3. Continue the pipeline; completeness is recorded in the audit table.
 
-## Migrasi: perbaikan effective-dating SCD2
-`dim_station` kini memakai `source_last_updated` (waktu sumber) sebagai `valid_from`
-/ `valid_to`, bukan waktu eksekusi dbt. Pada deploy yang sudah berisi snapshot
-lama, kolom `source_last_updated` di `core_snapshot.dim_station_snapshot` akan
-NULL untuk versi lama. Lakukan sekali:
+## Migration: SCD2 effective-dating fix
+`dim_station` now uses `source_last_updated` (source time) as `valid_from`
+/ `valid_to`, instead of the dbt execution time. On deployments that already
+contain old snapshots, the `source_last_updated` column in
+`core_snapshot.dim_station_snapshot` will be NULL for old versions. Do this once:
 
 ```
-dbt snapshot --full-refresh   # snapshot dibangun ulang dari src_station_information
-dbt run --full-refresh        # fact & marts dibangun ulang dari awal
+dbt snapshot --full-refresh   # snapshot is rebuilt from src_station_information
+dbt run --full-refresh        # fact & marts are rebuilt from scratch
 dbt test
 ```
 
-Setelah itu jalankan normal (`dbt snapshot && dbt run && dbt test`).
+After that, run normally (`dbt snapshot && dbt run && dbt test`).
 
-## Seed vs data landing (penting)
-`dbt seed` menulis ke schema **`seed`** (bukan `staging`), sehingga aman dijalankan
-dan **tidak menimpa data hasil ingest**. Model staging & snapshot memilih sumber
-lewat var `landing_source`:
+## Seed vs landing data (important)
+`dbt seed` writes to the **`seed`** schema (not `staging`), so it is safe to run
+and **does not overwrite ingested data**. Staging & snapshot models select the
+source via the `landing_source` var:
 
-- `warehouse` (default) -> landing produksi `staging.src_station_*`
-- `warehouse_seed` -> data contoh `seed.src_station_*` (CI/lokal)
+- `warehouse` (default) -> production landing `staging.src_station_*`
+- `warehouse_seed` -> sample data `seed.src_station_*` (CI/local)
 
-Override, mis. untuk menjalankan model terhadap data contoh:
+Override, e.g. to run the models against sample data:
 `DBT_LANDING_SOURCE=warehouse_seed dbt run --profiles-dir .`
-GitHub Actions memakai `warehouse_seed`; Airflow/produksi memakai default `warehouse`.
+GitHub Actions uses `warehouse_seed`; Airflow/production uses the default `warehouse`.

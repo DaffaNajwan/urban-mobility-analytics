@@ -1,4 +1,4 @@
--- One-time fix: memisahkan tabel landing (src_*) dari view staging dbt (stg_*)
+-- One-time fix: separate the landing tables (src_*) from the dbt staging views (stg_*)
 DROP VIEW IF EXISTS staging.stg_station_status;
 DROP VIEW IF EXISTS staging.stg_station_information;
 
